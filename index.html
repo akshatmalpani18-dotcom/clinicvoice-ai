@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClinicVoice AI — 24/7 Dental & Clinic Receptionist SaaS</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a30;
+      --panel-2: #1a2340;
+      --border: #263257;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #4f8cff;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #0f1529;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .badge {
+      background: rgba(79,140,255,0.16);
+      color: #8bb4ff;
+      border: 1px solid rgba(79,140,255,0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge.live { background: rgba(34,197,94,0.16); color: #4ade80; border-color: rgba(34,197,94,0.35); }
+    .container {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 20px;
+      padding: 20px 24px;
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1020px) { .container { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 720px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .metric .label { font-size: 12px; color: var(--muted); }
+    .metric .val { font-size: 23px; font-weight: 700; margin-top: 4px; }
+    .metric .val.green { color: var(--green); }
+    .chat-box {
+      height: 320px;
+      overflow-y: auto;
+      background: #0c1224;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .msg { padding: 10px 12px; border-radius: 10px; max-width: 88%; font-size: 13.5px; }
+    .msg.assistant { background: var(--panel-2); align-self: flex-start; border: 1px solid var(--border); }
+    .msg.user { background: var(--accent); color: white; align-self: flex-end; }
+    .controls { display: flex; gap: 8px; }
+    input[type="text"], select {
+      background: #0c1224;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .controls input[type="text"] { flex: 1; }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    button.green { background: #16a34a; }
+    button.danger { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); padding: 4px 8px; font-size: 11px; }
+    button:hover { opacity: 0.92; }
+    .quick-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      background: #17213c;
+      border: 1px solid var(--border);
+      color: #c7d5f8;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 11.5px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill.confirmed, .pill.sent, .pill.booked { background: rgba(34,197,94,0.16); color: #4ade80; }
+    .pill.scheduled, .pill.in_progress { background: rgba(245,158,11,0.16); color: #fbbf24; }
+    .pill.cancelled { background: rgba(239,68,68,0.16); color: #f87171; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .slot-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .slot { background: #101932; border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; font-size: 11.5px; color: #b9c9f0; }
+    .customizer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 620px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="dot"></div>
+      ClinicVoice AI
+      <span class="badge" id="clinicBadge">Loading...</span>
+      <span class="badge live" id="integrationBadge">Demo Engine</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <select id="presetSelect" onchange="applyPreset()" title="1-Click Pitch Demo Switcher">
+        <option value="">Switch Pitch Clinic Preset...</option>
+        <option value="brightsmile">US Demo: BrightSmile Dental (Austin, TX)</option>
+        <option value="austex">US Lead: Austex Dental (Austin, TX)</option>
+        <option value="marylebone">UK Lead: Marylebone Smile Clinic (London)</option>
+        <option value="smartdental">UK Lead: Smart Dental Clinic (London)</option>
+      </select>
+      <label style="font-size:12.5px; color:var(--muted); display:flex; align-items:center; gap:6px;">
+        <input type="checkbox" id="ttsToggle" checked /> Speak AI Voice
+      </label>
+      <button class="green" onclick="startNewCall()">+ New Incoming Call</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Left Column: Live Call Simulator + 1-Click Clinic Customizer -->
+    <div class="stack">
+      <div class="card">
+        <h2>
+          <span id="agentTitle">24/7 AI Receptionist</span>
+          <span class="badge" id="callStatus">Ready</span>
+        </h2>
+        <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
+          <span style="font-size:12px; color:var(--muted);">Caller ID:</span>
+          <input type="text" id="callerPhoneInput" value="+1 (512) 555-0142" style="flex:1; padding:6px 10px;" />
+        </div>
+        <div class="quick-prompts">
+          <span class="chip" onclick="sendQuick('Hi, I need a dental implant consultation. Do you take Delta Dental?')">Dental Implant + Insurance</span>
+          <span class="chip" onclick="sendQuick('Tomorrow 1:30 PM works great')">Pick Tomorrow 1:30 PM</span>
+          <span class="chip" onclick="sendQuick('My name is David Brooks, phone 512-555-0192')">Give Name & Phone</span>
+        </div>
+        <div class="chat-box" id="chatBox"></div>
+        <div class="controls">
+          <input type="text" id="msgInput" placeholder="Speak or type as a calling patient..." onkeydown="if(event.key==='Enter') sendMessage()" />
+          <button class="secondary" onclick="startMic()" title="Use browser microphone">Mic</button>
+          <button onclick="sendMessage()">Send</button>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="font-size:12px; color:var(--muted);">Open Calendar Slots:</div>
+          <div class="slot-list" id="slotList"></div>
+        </div>
+      </div>
+
+      <!-- White-Label Clinic Customizer -->
+      <div class="card">
+        <h2><span>1-Click White-Label Customizer (For Client Pitches)</span></h2>
+        <div style="font-size:12px; color:var(--muted);">Customize any US/UK clinic name in 10 seconds before sending your demo link.</div>
+        <div class="customizer-grid">
+          <input type="text" id="cName" placeholder="Clinic Name" />
+          <input type="text" id="cLoc" placeholder="City / Address" />
+          <input type="text" id="cHours" placeholder="Clinic Hours" />
+          <input type="text" id="cAgent" placeholder="AI Name (e.g. Clara)" />
+          <input type="text" id="cIns" placeholder="Insurance / Finance Plans" style="grid-column: span 2;" />
+        </div>
+        <div style="margin-top:10px; display:flex; justify-content:flex-end; gap:8px;">
+          <button class="secondary" onclick="saveClinicCustom()">Save & Reset Live Greeting</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Metrics, Live Call Logs & Caller ID, Appointments, Follow-Ups -->
+    <div class="stack">
+      <div class="metrics">
+        <div class="metric"><div class="label">24/7 Calls Logged</div><div class="val" id="mCalls">-</div></div>
+        <div class="metric"><div class="label">Appointments Booked</div><div class="val" id="mAppts">-</div></div>
+        <div class="metric"><div class="label">Est. Revenue Captured</div><div class="val green" id="mRev">-</div></div>
+        <div class="metric"><div class="label">Follow-Ups Queued</div><div class="val" id="mFollow">-</div></div>
+      </div>
+
+      <!-- Live Incoming Call Logs & Caller ID -->
+      <div class="card">
+        <h2>
+          <span>Live Incoming Call Logs & Caller ID</span>
+          <button class="secondary" onclick="refreshDashboard()">Refresh</button>
+        </h2>
+        <table>
+          <thead>
+            <tr><th>Caller ID / Phone</th><th>Status</th><th>AI Call Summary</th><th>Transcript</th></tr>
+          </thead>
+          <tbody id="callsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2><span>Booked Appointments</span></h2>
+        <table>
+          <thead>
+            <tr><th>Patient</th><th>Treatment</th><th>Slot</th><th>Est. Value</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="apptBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2><span>Automated Follow-Up Engine (SMS & WhatsApp)</span></h2>
+        <table>
+          <thead>
+            <tr><th>Patient</th><th>Channel</th><th>Trigger</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="followBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call Transcript Modal -->
+  <div class="modal-bg" id="transcriptModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong id="modalTitle">Call Transcript</strong>
+        <button class="secondary" onclick="closeModal()">Close</button>
+      </div>
+      <div id="modalBody" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentSessionId = null;
+    let latestCalls = [];
+    let currentCurrency = '$';
+
+    function speak(text) {
+      if (!document.getElementById('ttsToggle').checked || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = currentCurrency === '£' ? 'en-GB' : 'en-US';
+      window.speechSynthesis.speak(u);
+    }
+
+    function renderTranscript(transcript) {
+      const box = document.getElementById('chatBox');
+      box.innerHTML = '';
+      transcript.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'msg ' + m.role;
+        div.textContent = m.text;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function startNewCall() {
+      const callerPhone = document.getElementById('callerPhoneInput').value.trim() || '+1 (512) 555-0142';
+      const res = await fetch('/api/call/start', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ caller_phone: callerPhone })
+      });
+      const data = await res.json();
+      currentSessionId = data.session_id;
+      document.getElementById('callStatus').textContent = 'Live: ' + currentSessionId;
+      renderTranscript(data.transcript);
+      speak(data.greeting);
+      refreshDashboard();
+    }
+
+    async function sendMessage(overrideText) {
+      if (!currentSessionId) await startNewCall();
+      const input = document.getElementById('msgInput');
+      const text = overrideText || input.value.trim();
+      if (!text) return;
+      if (!overrideText) input.value = '';
+      const callerPhone = document.getElementById('callerPhoneInput').value.trim() || '+1 (512) 555-0142';
+      const res = await fetch('/api/call/message', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ session_id: currentSessionId, message: text, caller_phone: callerPhone })
+      });
+      const data = await res.json();
+      renderTranscript(data.transcript);
+      speak(data.reply);
+      if (data.booked) document.getElementById('callStatus').textContent = 'Booked ✓';
+      refreshDashboard();
+    }
+
+    function sendQuick(text) { sendMessage(text); }
+
+    function startMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('Speech recognition works best in Chrome or Edge.'); return; }
+      const rec = new SR();
+      rec.lang = currentCurrency === '£' ? 'en-GB' : 'en-US';
+      rec.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        sendMessage(text);
+      };
+      rec.start();
+    }
+
+    async function applyPreset() {
+      const preset = document.getElementById('presetSelect').value;
+      if (!preset) return;
+      await fetch('/api/clinic/settings', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ preset })
+      });
+      if (preset === 'marylebone' || preset === 'smartdental') {
+        document.getElementById('callerPhoneInput').value = '+44 7700 900412';
+      } else {
+        document.getElementById('callerPhoneInput').value = '+1 (512) 555-0142';
+      }
+      await refreshDashboard();
+      await startNewCall();
+    }
+
+    async function saveClinicCustom() {
+      await fetch('/api/clinic/settings', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          name: document.getElementById('cName').value.trim(),
+          location: document.getElementById('cLoc').value.trim(),
+          hours: document.getElementById('cHours').value.trim(),
+          receptionist_name: document.getElementById('cAgent').value.trim(),
+          insurance: document.getElementById('cIns').value.trim(),
+        })
+      });
+      await refreshDashboard();
+      await startNewCall();
+    }
+
+    async function triggerFollowup(id) {
+      await fetch('/api/followups/send', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ id })
+      });
+      refreshDashboard();
+    }
+
+    async function cancelAppt(id) {
+      await fetch('/api/appointments/cancel', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ id })
+      });
+      refreshDashboard();
+    }
+
+    function openTranscript(idx) {
+      const c = latestCalls[idx];
+      if (!c) return;
+      document.getElementById('modalTitle').textContent = `Caller: ${c.caller_phone} (${c.session_id})`;
+      const body = document.getElementById('modalBody');
+      body.innerHTML = (c.transcript_items || []).map(m =>
+        `<div class="msg ${m.role}" style="max-width:100%;"><strong>${m.role === 'assistant' ? 'AI Receptionist' : 'Caller'}:</strong> ${m.text}</div>`
+      ).join('') || '<div style="color:var(--muted);">No transcript recorded yet.</div>';
+      document.getElementById('transcriptModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('transcriptModal').classList.remove('open');
+    }
+
+    async function refreshDashboard() {
+      const res = await fetch('/api/dashboard');
+      const d = await res.json();
+      latestCalls = d.calls || [];
+      currentCurrency = d.clinic.currency || '$';
+
+      document.getElementById('clinicBadge').textContent = `${d.clinic.name} • ${d.clinic.location}`;
+      document.getElementById('agentTitle').textContent = `24/7 AI Receptionist ("${d.clinic.receptionist_name}")`;
+
+      const modes = [];
+      modes.push(d.integrations.gemini_live ? 'Gemini Live' : 'Demo AI');
+      modes.push(d.integrations.twilio_sms_live ? 'Twilio SMS Live' : 'Twilio Ready');
+      document.getElementById('integrationBadge').textContent = modes.join(' • ');
+
+      if (!document.activeElement || !['cName','cLoc','cHours','cAgent','cIns'].includes(document.activeElement.id)) {
+        document.getElementById('cName').value = d.clinic.name;
+        document.getElementById('cLoc').value = d.clinic.location;
+        document.getElementById('cHours').value = d.clinic.hours;
+        document.getElementById('cAgent').value = d.clinic.receptionist_name;
+        document.getElementById('cIns').value = d.clinic.insurance;
+      }
+
+      document.getElementById('mCalls').textContent = d.metrics.calls_handled;
+      document.getElementById('mAppts').textContent = d.metrics.total_appointments;
+      document.getElementById('mRev').textContent = currentCurrency + d.metrics.est_revenue_captured.toLocaleString();
+      document.getElementById('mFollow').textContent = d.metrics.followups_scheduled + ' queued / ' + d.metrics.followups_sent + ' sent';
+
+      document.getElementById('slotList').innerHTML = d.available_slots.map(s => `<span class="slot">${s}</span>`).join('');
+
+      document.getElementById('callsBody').innerHTML = latestCalls.slice(0, 8).map((c, idx) => `
+        <tr>
+          <td><strong>${c.caller_phone}</strong><br/><span style="color:var(--muted);font-size:11px;">${(c.updated_at || '').slice(0,16).replace('T',' ')} UTC</span></td>
+          <td><span class="pill ${c.outcome}">${c.outcome}</span></td>
+          <td>${c.summary}</td>
+          <td><button class="secondary" onclick="openTranscript(${idx})">Transcript (${(c.transcript_items || []).length})</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" style="color:var(--muted);">No calls yet. Start a call on the left!</td></tr>';
+
+      document.getElementById('apptBody').innerHTML = d.appointments.map(a => `
+        <tr>
+          <td><strong>${a.patient_name}</strong><br/><span style="color:var(--muted);font-size:11px;">${a.patient_phone}</span></td>
+          <td>${a.service}</td>
+          <td>${a.slot}</td>
+          <td style="color:var(--green);font-weight:600;">${currentCurrency}${a.est_value.toLocaleString()}</td>
+          <td><span class="pill ${a.status}">${a.status}</span></td>
+          <td>${a.status !== 'cancelled' ? `<button class="danger" onclick="cancelAppt(${a.id})">Cancel</button>` : '<span style="color:var(--muted);">-</span>'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('followBody').innerHTML = d.follow_ups.slice(0, 10).map(f => `
+        <tr>
+          <td>${f.patient_name}</td>
+          <td>${f.channel}</td>
+          <td>${f.trigger_type}</td>
+          <td><span class="pill ${f.status}">${f.status}</span></td>
+          <td>${f.status === 'scheduled' ? `<button class="secondary" onclick="triggerFollowup(${f.id})">Send Now</button>` : '<span style="color:var(--muted);">Delivered</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    refreshDashboard();
+    startNewCall();
+  </script>
+</body>
+</html>
